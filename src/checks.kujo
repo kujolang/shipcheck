@@ -220,13 +220,23 @@ export func check_ci_config(dir) {
 
 # --- Documentation Checks ---
 
-export func check_readme_has_install(dir) {
+func readme_text(dir) {
 	readme_path := find_readme(dir)
-	if readme_path == "" {
-		return warn("readme-install", "Cannot check: no README found", "")
-	}
-	content := read_signal(dir, readme_path, 1048576)
-	lower := to_lower(content)
+	if readme_path == "" { return null }
+	return to_lower(read_signal(dir, readme_path, 1048576))
+}
+
+export func check_readme_details(dir) {
+	content := readme_text(dir)
+	return [check_readme_install(content), check_readme_usage(content)]
+}
+
+export func check_readme_has_install(dir) {
+	return check_readme_install(readme_text(dir))
+}
+
+func check_readme_install(lower) {
+	if lower == null { return warn("readme-install", "Cannot check: no README found", "") }
 	if regex_match(lower, "\\binstall(?:s|ed|ation|ing)?\\b|\\bquick[ -]?start\\b|\\bgetting[ -]+started\\b") {
 		return ok("readme-install", "README has install/quickstart instructions", "")
 	}
@@ -234,12 +244,11 @@ export func check_readme_has_install(dir) {
 }
 
 export func check_readme_has_usage(dir) {
-	readme_path := find_readme(dir)
-	if readme_path == "" {
-		return warn("readme-usage", "Cannot check: no README found", "")
-	}
-	content := read_signal(dir, readme_path, 1048576)
-	lower := to_lower(content)
+	return check_readme_usage(readme_text(dir))
+}
+
+func check_readme_usage(lower) {
+	if lower == null { return warn("readme-usage", "Cannot check: no README found", "") }
 	if regex_match(lower, "\\busage\\b|\\bexamples?\\b") {
 		return ok("readme-usage", "README has usage/examples", "")
 	}
