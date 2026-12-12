@@ -1,5 +1,5 @@
 func git_environment() {
-	mut values := {"LC_ALL": "C"}
+	mut values := {"LC_ALL": "C", "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
 	for name in ["PATH", "HOME", "USERPROFILE", "SystemRoot", "ComSpec", "PATHEXT", "TEMP", "TMP"] {
 		try {
 			value := env(name)

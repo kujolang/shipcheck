@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm,access} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {delimiter,join,resolve} from 'node:path';
 import {execFileSync,spawnSync} from 'node:child_process';
 const binary=process.env.KUJO_BIN;
 assert.ok(binary,'Set KUJO_BIN to the native runtime');
@@ -16,8 +16,21 @@ try {
  await writeFile(join(repo,'README.md'),'# Fixture\n\nInstall\nUsage\n');
  await writeFile(join(repo,'VERSION'),'1.2.3\n');await writeFile(join(repo,'CHANGELOG.md'),'Changes\n');
  await mkdir(join(repo,'tests'));await writeFile(join(repo,'tests','fixture.txt'),'test\n');
+ let testPath=process.env.PATH;
+ if(process.platform!=='win32') {
+  const wrapper=join(directory,'git-wrapper');
+  await mkdir(wrapper);
+  await writeFile(join(wrapper,'git'),[
+   '#!/bin/sh',
+   '[ "${GIT_NO_LAZY_FETCH:-}" = 1 ] || exit 91',
+   '[ "${GIT_ALLOW_PROTOCOL+x}:${GIT_ALLOW_PROTOCOL:-}" = x: ] || exit 92',
+   'PATH="${PATH#*:}" exec git "$@"',
+   ''
+  ].join('\n'),{mode:0o700});
+  testPath=[wrapper,testPath].join(delimiter);
+ }
  for(const interpreter of [false,true]) {
-  const run=(command,target=repo)=>spawnSync(binary,['run',join(root,'shipcheck.kujo'),'--untrusted','--allow-fs-read','--allow-process-exec','--allow-env-read',...(interpreter?['--interpreter']:[]),'--',command,'--dir',target,...(command==='release-note'?[]:['--format','json'])],{cwd:directory,env:{...process.env,KUJO_MODULE_PATH:root},encoding:'utf8',timeout:30000,maxBuffer:2*1024*1024});
+  const run=(command,target=repo)=>spawnSync(binary,['run',join(root,'shipcheck.kujo'),'--untrusted','--allow-fs-read','--allow-process-exec','--allow-env-read',...(interpreter?['--interpreter']:[]),'--',command,'--dir',target,...(command==='release-note'?[]:['--format','json'])],{cwd:directory,env:{...process.env,PATH:testPath,GIT_ALLOW_PROTOCOL:'https',KUJO_MODULE_PATH:root},encoding:'utf8',timeout:30000,maxBuffer:2*1024*1024});
   const scan=run('scan');assert.equal(scan.status,0,scan.stdout+scan.stderr);
   const data=JSON.parse(scan.stdout);assert.equal(data.summary.total_checks,16);
   assert.equal(data.checks.find(c=>c.name==='git-repo').passed,1);assert.equal(data.summary.gate_passed,1);
