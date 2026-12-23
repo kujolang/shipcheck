@@ -1,14 +1,15 @@
 # Changelog
 
-## 1.0.2 — 2026-10-21
+## 1.0.3 — 2026-12-22
 
-- Update Node.js requirements for portable Git and release tooling while preserving the CLI and JSON contracts.
-
-## [Unreleased]
-
+- Verify ShipCheck on Kujo 1.11.0 and keep repository inspection offline.
 - Confine readiness signals to the target and bound metadata, directory pages, and source probes.
 - Scope Git inspection to the selected repository, escape Markdown labels, and reject duplicate CLI options.
 - Distinguish install and usage words from unrelated substrings and exclude Make variable assignments from target detection.
+
+## 1.0.2 — 2026-10-21
+
+- Update Node.js requirements for portable Git and release tooling while preserving the CLI and JSON contracts.
 
 ## [1.0.1] - 2026-10-14
 

@@ -38,7 +38,7 @@ export func run_scan(dir) {
 
 	return {
 		"tool": "shipcheck",
-		"version": "1.0.2",
+		"version": "1.0.3",
 		"dir": dir,
 		"project_type": project_type,
 		"checks": results
